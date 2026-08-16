@@ -1,0 +1,3 @@
+/Users/pat/Projects/raytracing/build/CMakeFiles/inOneWeekend.dir
+/Users/pat/Projects/raytracing/build/CMakeFiles/edit_cache.dir
+/Users/pat/Projects/raytracing/build/CMakeFiles/rebuild_cache.dir
