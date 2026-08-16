@@ -1,3 +1,6 @@
+#include "colour.h"
+#include "vec3.h"
+
 #include <iostream>
 
 int main() {
@@ -14,15 +17,13 @@ int main() {
     for (int i = 0; i < image_height; i++) {
         std::clog << "\rScanlines remaining: " << (image_height - i) << ' ' << std::flush;
         for (int j = 0; j < image_width; j++) {
-            auto r = double(j) / (image_width - 1);
-            auto g = double(i) / (image_height - 1);
-            auto b = 0.0;
+            auto pixel_colour = colour(
+                double(j) / (image_width - 1),
+                double(i) / (image_height - 1),
+                0.0
+            );
 
-            int ir = int(255.999 * r);
-            int ig = int(255.999 * g);
-            int ib = int(255.999 * b);
-
-            std::cout << ir << ' ' << ig << ' '<< ib << '\n';
+            write_colour(std::cout, pixel_colour);
         }
     }
 
