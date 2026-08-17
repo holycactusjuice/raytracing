@@ -4,8 +4,16 @@
 
 #include <iostream>
 
+const colour WHITE = colour(1.0, 1.0, 1.0);
+const colour BLUE = colour(0.2, 0.2, 1.0);
+
 colour ray_colour(const ray& r) {
-    return colour(0, 0, 0);
+    vec3 unit_direction = unit_vector(r.direction());
+    // Q: what's with this weird formula for a?
+    // A: this function depends on the y-coord after normalization (so -1.0 < y < 1.0)
+    //    but we need 0 < a < 1, so we add 1.0 and divide by 2
+    auto a = 0.5 * (unit_direction.y() + 1.0);
+    return (1-a) * WHITE + a * BLUE;
 }
 
 int main() {
