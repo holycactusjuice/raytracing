@@ -30,7 +30,11 @@ class sphere : public hittable {
 
             rec.t = root;
             rec.p = r.at(rec.t);
-            rec.normal = (rec.p - center) / radius; // length of radius / radius = 1 !
+
+            vec3 outward_normal = (rec.p - center) / radius; // normalized
+            rec.set_face_normal(r, outward_normal);
+
+            return true;
         }
 
     private:
