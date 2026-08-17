@@ -1,14 +1,38 @@
 #include "colour.h"
+#include "ray.h"
 #include "vec3.h"
 
 #include <iostream>
 
+colour ray_colour(const ray& r) {
+    return colour(0, 0, 0);
+}
+
 int main() {
 
     // Image
+    // dimensions must be int
 
-    int image_width = 256;
-    int image_height = 256;
+    auto aspect_ratio = 16.0 / 9.0;
+    int image_width = 400;
+
+    int image_height = int(image_width / aspect_ratio);
+    image_height = (image_height < 1) ? 1 : image_height; // must be > 1
+
+    // Camera
+    auto focal_length = 1.0;
+    auto viewport_height = 2.0;
+    auto viewport_width = viewport_height * (double(image_width) / image_height);
+    auto camera_center = point3(0, 0, 0);
+
+    auto viewport_u = vec3(viewport_width, 0, 0);
+    auto viewport_v = vec3(0, -viewport_height, 0); // negative since y-axis goes up but V_v goes down
+
+    auto pixel_delta_u = viewport_u / image_width;
+    auto pixel_delta_v = viewport_v / image_height;
+
+    auto viewport_upper_left = camera_center - vec3(0, 0, focal_length) - viewport_u / 2 - viewport_v / 2;
+    auto pixel00_loc = viewport_upper_left + pixel_delta_u / 2 + pixel_delta_v / 2;
 
     // Render
 
@@ -17,11 +41,13 @@ int main() {
     for (int i = 0; i < image_height; i++) {
         std::clog << "\rScanlines remaining: " << (image_height - i) << ' ' << std::flush;
         for (int j = 0; j < image_width; j++) {
-            auto pixel_colour = colour(
-                double(j) / (image_width - 1),
-                double(i) / (image_height - 1),
-                0.0
-            );
+            // i goes down, j goes right
+
+            auto pixel_center = pixel00_loc + (i * pixel_delta_v) + (j * pixel_delta_u);
+            auto ray_direction = pixel_center - camera_center; // could make this a unit vector
+            ray r(camera_center, ray_direction);
+
+            colour pixel_colour = ray_colour(r);
 
             write_colour(std::cout, pixel_colour);
         }
