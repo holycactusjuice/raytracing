@@ -10,7 +10,7 @@ const colour BLUE = colour(0.5, 0.7, 1.0);
 colour ray_colour(const ray& r, const hittable& world) {
     hit_record rec;
 
-    if (world.hit(r, 0, infinity, rec)) {
+    if (world.hit(r, interval(0, infinity), rec)) {
         // Q: why do we return this value? seems like an "average" of the normal and white
         // A: it's more of a remapping trick. rec.normal is a unit vector, and we want to map
         //    it to a colour. so we add WHITE and divide by 2 to shift the range of its values

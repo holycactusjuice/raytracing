@@ -18,13 +18,13 @@ class hittable_list : public hittable {
         objects.push_back(object);
     }
 
-    bool hit(const ray& r, double ray_tmin, double ray_tmax, hit_record& rec) const override {
+    bool hit(const ray& r, interval ray_t, hit_record& rec) const override {
         hit_record temp_rec;
         bool hit_anything = false;
-        auto closest_so_far = ray_tmax; // remember that smaller t is closer to origin
+        auto closest_so_far = ray_t.max; // remember that smaller t is closer to origin
 
         for (const auto& object : objects) {
-            if (!object->hit(r, ray_tmin, closest_so_far, temp_rec)) continue;
+            if (!object->hit(r, ray_t.min, closest_so_far, temp_rec)) continue;
 
             hit_anything = true;
             closest_so_far = temp_rec.t;
