@@ -1,29 +1,20 @@
-#include "colour.h"
-#include "ray.h"
-#include "vec3.h"
+#include "rtweekend.h"
 
-#include <iostream>
+#include "hittable.h"
+#include "hittable_list.h"
+#include "sphere.h"
 
 const colour WHITE = colour(1.0, 1.0, 1.0);
 const colour BLUE = colour(0.5, 0.7, 1.0);
 
-double hit_sphere(const point3& center, double radius, const ray& r) {
-    vec3 oc = center - r.origin();
-    auto a = r.direction().length_squared();
-    auto h = dot(r.direction(), oc);
-    auto c = oc.length_squared() - radius * radius;
-    auto discriminant = h*h - a*c;
+colour ray_colour(const ray& r, const hittable& world) {
+    hit_record rec;
 
-    if (discriminant < 0) return -1.0;
-
-    return (h - std::sqrt(discriminant)) / a;
-}
-
-colour ray_colour(const ray& r) {
-    auto t = hit_sphere(point3(0, 0, -1), 0.5, r);
-    if (t > 0.0) {
-        vec3 N = unit_vector(r.at(t) - vec3(0, 0, -1));
-        return 0.5 * colour(N.x() + 1, N.y() + 1, N.z() + 1);
+    if (world.hit(r, 0, infinity, rec)) {
+        // Q: why do we return this value? seems like an "average" of the normal and white
+        // A: it's more of a remapping trick. rec.normal is a unit vector, and we want to map
+        //    it to a colour. so we add WHITE and divide by 2 to shift the range of its values
+        return 0.5 * (rec.normal + WHITE);
     }
 
     vec3 unit_direction = unit_vector(r.direction());
@@ -44,6 +35,12 @@ int main() {
 
     int image_height = int(image_width / aspect_ratio);
     image_height = (image_height < 1) ? 1 : image_height; // must be > 1
+
+    // World
+
+    hittable_list world;
+    world.add(make_shared<sphere>(point3(0, 0, -1), 0.5));
+    world.add(make_shared<sphere>(point3(0, -100.5, -1), 100));
 
     // Camera
     auto focal_length = 1.0;
@@ -73,7 +70,7 @@ int main() {
             auto ray_direction = pixel_center - camera_center; // could make this a unit vector
             ray r(camera_center, ray_direction);
 
-            colour pixel_colour = ray_colour(r);
+            colour pixel_colour = ray_colour(r, world);
 
             write_colour(std::cout, pixel_colour);
         }
