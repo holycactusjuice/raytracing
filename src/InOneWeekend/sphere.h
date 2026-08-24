@@ -2,7 +2,6 @@
 #define SPHERE_H
 
 #include "hittable.h"
-#include "vec3.h"
 #include <cmath>
 
 class sphere : public hittable {
@@ -13,7 +12,7 @@ class sphere : public hittable {
             vec3 oc = center - r.origin();
             auto a = r.direction().length_squared();
             auto h = dot(r.direction(), oc);
-            auto c = oc.length() - radius * radius;
+            auto c = oc.length_squared() - radius * radius;
 
             auto discriminant = h*h - a*c;
             if (discriminant < 0) return false;
