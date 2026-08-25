@@ -12,6 +12,7 @@ class camera {
         double aspect_ratio = 1.0;
         int image_width = 100;
         int samples_per_pixel = 10; // random samples per pixel
+        int max_depth = 10; // max number of ray bounces
 
         void render(const hittable& world) {
             initialize();
@@ -24,7 +25,7 @@ class camera {
                     colour pixel_colour = WHITE;
                     for (int sample = 0; sample < samples_per_pixel; sample++) {
                         ray r = get_ray(i, j);
-                        pixel_colour += ray_colour(r, world);
+                        pixel_colour += ray_colour(r, max_depth, world);
                     }
                     write_colour(std::cout, pixel_samples_scale * pixel_colour);
                 }
@@ -86,14 +87,15 @@ class camera {
             return vec3(random_double() - 0.5, random_double() - 0.5, 0);
         }
 
-        colour ray_colour(const ray& r, const hittable& world) const {
+        colour ray_colour(const ray& r, int depth, const hittable& world) const {
+            if (depth <= 0)
+                return colour(0, 0, 0);
+
             hit_record rec;
 
-            if (world.hit(r, interval(0, infinity), rec)) {
-                // Q: why do we return this value? seems like an "average" of the normal and white
-                // A: it's more of a remapping trick. rec.normal is a unit vector, and we want to map
-                //    it to a colour. so we add WHITE and divide by 2 to shift the range of its values
-                return 0.5 * (rec.normal + WHITE);
+            if (world.hit(r, interval(0.001, infinity), rec)) {
+                vec3 direction = random_on_hemisphere(rec.normal);
+                return 0.8 * BLUE * (ray_colour(ray(rec.p, direction), depth - 1, world));
             }
 
             vec3 unit_direction = unit_vector(r.direction());
