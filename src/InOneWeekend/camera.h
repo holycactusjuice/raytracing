@@ -11,24 +11,22 @@ class camera {
     public:
         double aspect_ratio = 1.0;
         int image_width = 100;
+        int samples_per_pixel = 10; // random samples per pixel
 
         void render(const hittable& world) {
             initialize();
 
             std::cout << "P3\n" << image_width << ' ' << image_height << "\n255\n";
 
-            for (int i = 0; i < image_height; i++) {
-                std::clog << "\rScanlines remaining: " << (image_height - i) << ' ' << std::flush;
-                for (int j = 0; j < image_width; j++) {
-                    // i goes down, j goes right
-
-                    auto pixel_center = pixel00_loc + (i * pixel_delta_v) + (j * pixel_delta_u);
-                    auto ray_direction = pixel_center - camera_center; // could make this a unit vector
-                    ray r(camera_center, ray_direction);
-
-                    colour pixel_colour = ray_colour(r, world);
-
-                    write_colour(std::cout, pixel_colour);
+            for (int j = 0; j < image_height; j++) {
+                std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
+                for (int i = 0; i < image_width; i++) {
+                    colour pixel_colour = WHITE;
+                    for (int sample = 0; sample < samples_per_pixel; sample++) {
+                        ray r = get_ray(i, j);
+                        pixel_colour += ray_colour(r, world);
+                    }
+                    write_colour(std::cout, pixel_samples_scale * pixel_colour);
                 }
             }
 
@@ -38,6 +36,9 @@ class camera {
     private:
         bool initialized;
         int image_height;
+
+        double pixel_samples_scale; // colour scale factor for a sum of pixel samples
+
         double focal_length = 1.0;
         double viewport_height = 2.0;
         point3 camera_center;
@@ -50,6 +51,8 @@ class camera {
 
             image_height = int(image_width / aspect_ratio);
             image_height = (image_height < 1) ? 1 : image_height;
+
+            pixel_samples_scale = 1.0 / samples_per_pixel;
 
             auto viewport_width = viewport_height * (double(image_width) / image_height);
             camera_center = point3(0, 0, 0);
@@ -65,6 +68,22 @@ class camera {
             pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
 
             initialized = true;
+        }
+
+        ray get_ray(int i, int j) const {
+            auto offset = sample_square();
+            auto pixel_sample = pixel00_loc
+                                + (i + offset.x()) * pixel_delta_u
+                                + (j + offset.y()) * pixel_delta_v;
+            auto ray_origin = camera_center;
+            auto ray_direction = pixel_sample - ray_origin;
+
+            return ray(ray_origin, ray_direction);
+        }
+
+        vec3 sample_square() const {
+            // returns the vector to a random point in the [-0.5, -0.5] - [0.5. 0.5] range
+            return vec3(random_double() - 0.5, random_double() - 0.5, 0);
         }
 
         colour ray_colour(const ray& r, const hittable& world) const {

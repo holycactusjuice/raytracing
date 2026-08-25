@@ -8,7 +8,8 @@ int main() {
 
     camera cam = camera();
     cam.aspect_ratio = 16.0 / 9.0;
-    cam.image_width = 400;
+    cam.image_width = 1600;
+    cam.samples_per_pixel = 100;
 
     hittable_list world;
     world.add(make_shared<sphere>(point3(0, 0, -1), 0.5));
