@@ -16,9 +16,10 @@ void write_colour(std::ostream& out, const colour& pixel_colour) {
     // Q: why use 255.999 to scale instead of 255?
     // A: because of tiny inaccuracies in floating-point math, r = 1.0 might be calculated as r = 0.99999
     //    then 0.99999 * 255 = 254.99999, and int() truncates to 254 -> not perfectly white anymore!
-    int rbyte = int(255.999 * r);
-    int gbyte = int(255.999 * g);
-    int bbyte = int(255.999 * b);
+    static const interval intensity(0.000, 0.999);
+    int rbyte = int(256 * intensity.clamp(r));
+    int gbyte = int(256 * intensity.clamp(g));
+    int bbyte = int(256 * intensity.clamp(b));
 
     out << rbyte << ' ' << gbyte << ' ' << bbyte << '\n';
 }
