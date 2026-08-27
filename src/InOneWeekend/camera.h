@@ -2,6 +2,7 @@
 #define CAMERA_H
 
 #include "hittable.h"
+#include "material.h"
 #include "vec3.h"
 
 const colour WHITE = colour(1.0, 1.0, 1.0);
@@ -35,8 +36,8 @@ class camera {
         }
     
     private:
-        bool initialized;
-        int image_height;
+        bool initialized = false;
+        int image_height = 0;
 
         double pixel_samples_scale; // colour scale factor for a sum of pixel samples
 
@@ -45,7 +46,6 @@ class camera {
         point3 camera_center;
         vec3 pixel_delta_u, pixel_delta_v;
         vec3 pixel00_loc;
-
 
         void initialize() {
             if (initialized) return;
@@ -94,8 +94,12 @@ class camera {
             hit_record rec;
 
             if (world.hit(r, interval(0.001, infinity), rec)) {
-                vec3 direction = rec.normal + random_unit_vector();
-                return 0.5 * (ray_colour(ray(rec.p, direction), depth - 1, world));
+                ray scattered;
+                colour attenuation;
+                if (rec.mat->scatter(r, rec, attenuation, scattered))
+                    return attenuation * ray_colour(scattered, depth - 1, world);
+                // return black if incident ray is absorbed
+                return colour(0, 0, 0);
             }
 
             vec3 unit_direction = unit_vector(r.direction());
