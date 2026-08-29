@@ -77,14 +77,26 @@ class dielectric : public material {
             attenuation = colour(1.0, 1.0, 1.0);
             double relative_refraction_index = rec.front_face ? (1.0 / refraction_index) : refraction_index;
             vec3 unit_direction = unit_vector(r_in.direction());
-            vec3 refracted = refract(unit_direction, rec.normal, relative_refraction_index);
+            double cos_theta = std::fmin(dot(-unit_direction, rec.normal), 1.0);
+            double sin_theta = std::sqrt(1.0 - cos_theta * cos_theta);
 
-            scattered = ray(rec.p, refracted);
+            bool cannot_refract = relative_refraction_index * sin_theta > 1.0; // from air
+            vec3 direction = cannot_refract ? reflect(unit_direction, rec.normal)
+                                            : refract(unit_direction, rec.normal, relative_refraction_index);
+
+            scattered = ray(rec.p, direction);
+
             return true;
         }
 
     private:
         double refraction_index;
+
+        static double reflectance(double cos_theta, double refraction_index) {
+            auto r0 = (1 - refraction_index) / (1 + refraction_index);
+            r0 = r0 * r0;
+            return r0 + (1 - r0) * std::pow((1 - cos_theta), 5);
+        }
 };
 
 #endif
