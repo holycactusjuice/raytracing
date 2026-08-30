@@ -16,6 +16,9 @@ class camera {
         int max_depth = 10; // max number of ray bounces
 
         double vfov = 90; // vertical view angle (FOV)
+        point3 lookfrom = point3(0, 0, 0);
+        point3 lookat   = point3(0, 0, -1);
+        vec3   vup      = vec3(0, 1, 0);
 
         void render(const hittable& world) {
             initialize();
@@ -43,13 +46,10 @@ class camera {
 
         double pixel_samples_scale; // colour scale factor for a sum of pixel samples
 
-        double focal_length = 1.0;
-        double theta = degrees_to_radians(vfov);
-        double h = std::tan(theta / 2);
-        double viewport_height = 2 * h * focal_length;
         point3 camera_center;
         vec3 pixel_delta_u, pixel_delta_v;
         vec3 pixel00_loc;
+        vec3 u, v, w; // basis vectors
 
         void initialize() {
             if (initialized) return;
@@ -59,17 +59,27 @@ class camera {
 
             pixel_samples_scale = 1.0 / samples_per_pixel;
 
-            auto viewport_width = viewport_height * (double(image_width) / image_height);
-            camera_center = point3(0, 0, 0);
+            camera_center = lookfrom;
 
-            auto viewport_u = vec3(viewport_width, 0, 0);
-            auto viewport_v = vec3(0, -viewport_height, 0);
+            double focal_length = (lookfrom - lookat).length();
+            double theta = degrees_to_radians(vfov);
+            double h = std::tan(theta / 2);
+            double viewport_height = 2 * h * focal_length;
+            auto viewport_width = viewport_height * (double(image_width) / image_height);
+
+            // calculate basis vectors for camera coordinate frame
+            w = unit_vector(lookfrom - lookat);
+            u = unit_vector(cross(vup, w));
+            v = cross(w, u);
+
+            vec3 viewport_u = viewport_width * u;
+            vec3 viewport_v = viewport_height * -v;
 
             pixel_delta_u = viewport_u / image_width;
             pixel_delta_v = viewport_v / image_height;
 
             auto viewport_upper_left =
-                camera_center - vec3(0, 0, focal_length) - 0.5 * (viewport_u + viewport_v);
+                camera_center - (focal_length) * w - 0.5 * (viewport_u + viewport_v);
             pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
 
             initialized = true;
