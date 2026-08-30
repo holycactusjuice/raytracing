@@ -15,6 +15,8 @@ class camera {
         int samples_per_pixel = 10; // random samples per pixel
         int max_depth = 10; // max number of ray bounces
 
+        double vfov = 90; // vertical view angle (FOV)
+
         void render(const hittable& world) {
             initialize();
 
@@ -42,7 +44,9 @@ class camera {
         double pixel_samples_scale; // colour scale factor for a sum of pixel samples
 
         double focal_length = 1.0;
-        double viewport_height = 2.0;
+        double theta = degrees_to_radians(vfov);
+        double h = std::tan(theta / 2);
+        double viewport_height = 2 * h * focal_length;
         point3 camera_center;
         vec3 pixel_delta_u, pixel_delta_v;
         vec3 pixel00_loc;
